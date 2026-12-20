@@ -1,0 +1,42 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// A saved food. Nutrients are stored per serving, keyed like the HTML app
+// (cal, p, c, f, fiber, sugar, sat, sodium, chol, ca, fe, k, vc, vd).
+model Food {
+  id        String     @id
+  name      String
+  unit      String     @default("")
+  nutrients Json       @default("{}")
+  createdAt DateTime   @default(now())
+  entries   LogEntry[]
+}
+
+// One food eaten on a day, in a meal, with a quantity.
+model LogEntry {
+  id        String   @id
+  date      String   // YYYY-MM-DD
+  meal      String   // Breakfast | Lunch | Dinner | Snacks
+  qty       Float    @default(1)
+  foodId    String
+  food      Food     @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+// Single row of app settings.
+model Settings {
+  id      Int      @id @default(1)
+  targets Json     @default("{\"cal\":2000,\"p\":120}")
+  show    String[] @default(["cal", "p", "c", "f"])
+  view    String   @default("day")
+  ring    String   @default("both") // circle chart: off | cal | both
+}

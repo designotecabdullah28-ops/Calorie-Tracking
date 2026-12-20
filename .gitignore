@@ -1,0 +1,55 @@
+# Food Tracker: files that must never be committed
+
+# ---------- secrets ----------
+# Neon connection string, API token and any other env files
+.env
+.env.*
+!.env.example
+# signing keys and certificates
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+credentials.json
+
+# ---------- dependencies ----------
+node_modules/
+
+# ---------- server (Prisma / TypeScript) ----------
+server/src/generated/
+server/dist/
+*.tsbuildinfo
+
+# ---------- app (Expo / React Native) ----------
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+.kotlin/
+*.orig.*
+# native folders created by a local build (regenerated from app.json)
+app/android/
+app/ios/
+# built app files
+*.apk
+*.aab
+*.ipa
+
+# ---------- logs ----------
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# ---------- editor / OS ----------
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# ---------- Claude Code local settings (contain this Mac's folder paths) ----------
+.claude/
