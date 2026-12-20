@@ -57,7 +57,7 @@ async function fullState() {
   const log: Record<string, { id: string; foodId: string; qty: number; meal: string }[]> = {};
   for (const e of entries) (log[e.date] ||= []).push({ id: e.id, foodId: e.foodId, qty: e.qty, meal: e.meal });
   return {
-    foods: foods.map((f) => ({ id: f.id, name: f.name, unit: f.unit, n: f.nutrients })),
+    foods: foods.map((f) => ({ id: f.id, name: f.name, unit: f.unit, icon: f.icon, n: f.nutrients })),
     log,
     targets: s.targets,
     show: s.show,
@@ -87,7 +87,7 @@ app.get('/api/state', h(async (_req, res) => { res.json(await fullState()); }));
 app.post('/api/foods', h(async (req, res) => {
   const name = str(req.body.name);
   if (!name) throw new HttpError(400, 'Name required');
-  const data = { name, unit: str(req.body.unit), nutrients: nutrients(req.body.n) };
+  const data = { name, unit: str(req.body.unit), icon: str(req.body.icon).slice(0, 40), nutrients: nutrients(req.body.n) };
   const fid = id(req.body.id);
   // upsert so a retried request from the phone is harmless
   const f = await prisma.food.upsert({ where: { id: fid }, update: data, create: { id: fid, ...data } });
@@ -98,7 +98,7 @@ app.put('/api/foods/:id', h(async (req, res) => {
   if (!name) throw new HttpError(400, 'Name required');
   const f = await prisma.food.update({
     where: { id: id(req.params.id) },
-    data: { name, unit: str(req.body.unit), nutrients: nutrients(req.body.n) },
+    data: { name, unit: str(req.body.unit), icon: str(req.body.icon).slice(0, 40), nutrients: nutrients(req.body.n) },
   });
   res.json(f);
 }));
@@ -115,14 +115,14 @@ app.post('/api/log', h(async (req, res) => {
   const e = await prisma.logEntry.upsert({
     where: { id: eid },
     update: {},
-    create: { id: eid, date, meal, qty: Math.max(0.5, num(req.body.qty) || 1), foodId: id(req.body.foodId) },
+    create: { id: eid, date, meal, qty: Math.max(0.0001, num(req.body.qty) || 1), foodId: id(req.body.foodId) },
   });
   res.json(e);
 }));
 app.patch('/api/log/:id', h(async (req, res) => {
   const e = await prisma.logEntry.update({
     where: { id: id(req.params.id) },
-    data: { qty: Math.max(0.5, num(req.body.qty)) },
+    data: { qty: Math.max(0.0001, num(req.body.qty)) },
   });
   res.json(e);
 }));
@@ -136,7 +136,7 @@ app.post('/api/log/bulk', h(async (req, res) => {
   const data = items.map((x: any) => {
     const date = str(x.date, 10), meal = str(x.meal, 20);
     if (!DATE_RE.test(date) || !MEALS.includes(meal)) throw new HttpError(400, 'Bad date or meal');
-    return { id: id(x.id), date, meal, qty: Math.max(0.5, num(x.qty) || 1), foodId: id(x.foodId) };
+    return { id: id(x.id), date, meal, qty: Math.max(0.0001, num(x.qty) || 1), foodId: id(x.foodId) };
   });
   await prisma.logEntry.createMany({ data, skipDuplicates: true });
   res.json({ ok: true });
@@ -159,7 +159,7 @@ app.post('/api/import', h(async (req, res) => {
   const d = req.body;
   if (!d || !Array.isArray(d.foods)) throw new HttpError(400, 'Backup must contain a foods list');
   const foods = d.foods.map((f: any) => ({
-    id: id(f.id), name: str(f.name) || 'Food', unit: str(f.unit),
+    id: id(f.id), name: str(f.name) || 'Food', unit: str(f.unit), icon: str(f.icon).slice(0, 40),
     nutrients: nutrients(f.n || { cal: f.cal, p: f.p, c: f.c, f: f.f }),
   }));
   const foodIds = new Set(foods.map((f: any) => f.id));
@@ -168,7 +168,7 @@ app.post('/api/import', h(async (req, res) => {
     if (!DATE_RE.test(date) || !Array.isArray(list)) continue;
     for (const x of list as any[]) {
       if (!foodIds.has(x.foodId) || !MEALS.includes(x.meal)) continue;
-      entries.push({ id: id(x.id), date, meal: x.meal, qty: Math.max(0.5, num(x.qty) || 1), foodId: x.foodId });
+      entries.push({ id: id(x.id), date, meal: x.meal, qty: Math.max(0.0001, num(x.qty) || 1), foodId: x.foodId });
     }
   }
   const view = VIEWS.includes(d.view) ? d.view : 'day';

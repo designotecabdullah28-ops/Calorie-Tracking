@@ -14,6 +14,7 @@ model Food {
   id        String     @id
   name      String
   unit      String     @default("")
+  icon      String     @default("") // key of a Lucide food icon, "" = none
   nutrients Json       @default("{}")
   createdAt DateTime   @default(now())
   entries   LogEntry[]

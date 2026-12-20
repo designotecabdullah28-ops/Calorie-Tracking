@@ -40,7 +40,7 @@ export const perText = (f: Food) => { const p = parseUnit(f.unit); return 'per '
 // Amount eaten for a log entry, e.g. "150 g" or "2 pieces"
 export const amountOf = (f: Food, qty: number) => { const p = parseUnit(f.unit); return { amount: Math.round(qty * p.base * 100) / 100, ...p }; };
 
-export type Food = { id: string; name: string; unit: string; n: Record<string, number> };
+export type Food = { id: string; name: string; unit: string; icon?: string; n: Record<string, number> };
 export type Entry = { id: string; foodId: string; qty: number; meal: string };
 export type View = 'day' | 'week' | 'month';
 export type Ring = 'off' | 'cal' | 'both'; // circle chart in the Today box
@@ -78,7 +78,7 @@ export function normalize(d: any): State {
   if (!d || !Array.isArray(d.foods)) throw new Error('bad backup');
   return {
     foods: d.foods.map((f: any) => ({
-      id: String(f.id), name: String(f.name ?? ''), unit: String(f.unit ?? ''),
+      id: String(f.id), name: String(f.name ?? ''), unit: String(f.unit ?? ''), icon: String(f.icon ?? ''),
       n: f.n || { cal: f.cal || 0, p: f.p || 0, c: f.c || 0, f: f.f || 0 },
     })),
     log: d.log || {},

@@ -10,7 +10,7 @@ import {
   Entry, MEALS, NUT, Ring, State, View as CalView, dt, fmt, normalize, num, nut, r1, totals, uid, useStore,
 } from './src/data';
 import { canChangeIcon, chooseIcon, getIcon, type AppIconName } from './modules/app-icon';
-import { IconChecked, IconClose, IconFoods, IconUnchecked, IconMenu, IconNext, IconPrev, IconProgress, IconSettings, IconToday, MEAL_ICONS } from './src/icons';
+import { FOOD_ICONS, FoodBadge, IconChecked, IconClose, IconFoods, IconUnchecked, IconMenu, IconNext, IconPrev, IconProgress, IconSettings, IconToday, MEAL_ICONS } from './src/icons';
 import { CalorieRing } from './src/ring';
 import { UNITS, amountOf, parseUnit, perText, unitOf, unitText } from './src/data';
 import { DailyBars, Legend, Point } from './src/charts';
@@ -285,7 +285,8 @@ function App() {
                   </View>
                 );
                 return (
-                  <View key={e.id} style={[s.line, { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 }]}>
+                  <View key={e.id} style={[s.line, { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }]}>
+                    <FoodBadge icon={f.icon} size={34} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <T w={600}>{f.name}</T>
                       <T muted>{Math.round((f.n.cal || 0) * e.qty)} kcal · {r1((f.n.p || 0) * e.qty)} g protein</T>
@@ -294,7 +295,7 @@ function App() {
                   </View>
                 );
               })}
-              <Btn sm kind="sec" label={es.length ? 'Add or remove food' : '+ Add food'} style={{ marginTop: 8 }} onPress={() => { setSel({}); setPicker(m); }} />
+              <Btn sm kind="sec" label="+ Add food" style={{ marginTop: 8 }} onPress={() => { setSel({}); setPicker(m); }} />
             </Card>
           );
         })}
@@ -491,6 +492,7 @@ function App() {
                     const a = f ? amountOf(f, e.qty) : null;
                     return (
                       <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, paddingLeft: 12, paddingRight: 6, marginBottom: 8 }}>
+                        <FoodBadge icon={f?.icon} size={34} />
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <T w={600} muted={!f}>{f ? f.name : 'Deleted food'}</T>
                           {f && <T muted>{Math.round((f.n.cal || 0) * e.qty)} kcal · {r1((f.n.p || 0) * e.qty)} g protein</T>}
@@ -516,6 +518,7 @@ function App() {
                     onPress={() => { const n = { ...sel }; if (on) delete n[f.id]; else n[f.id] = String(p.base); setSel(n); }}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     {on ? <IconChecked size={22} color={C.accent} /> : <IconUnchecked size={22} color={C.muted} />}
+                    <FoodBadge icon={f.icon} size={34} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <T w={600}>{f.name}</T>
                       <T muted>{(f.n.cal || 0) + ' kcal · ' + (f.n.p || 0) + ' g protein · ' + perText(f)}</T>
@@ -586,10 +589,11 @@ function Foods({ S, commit, editing, setEditing, delId, setDelId, note, setNote,
   delId: string | null; setDelId: (v: string | null) => void; note: string; setNote: (v: string) => void; scrollTop: () => void;
 }) {
   const e = editing ? S.foods.find((f) => f.id === editing) || null : null;
-  const blank = () => { const p = parseUnit(e?.unit || ''); return { name: e?.name || '', u: p.u, base: String(p.base), n: Object.fromEntries(Object.entries(e?.n || {}).map(([k, v]) => [k, String(v)])) as Record<string, string> }; };
+  const blank = () => { const p = parseUnit(e?.unit || ''); return { name: e?.name || '', icon: e?.icon || '', u: p.u, base: String(p.base), n: Object.fromEntries(Object.entries(e?.n || {}).map(([k, v]) => [k, String(v)])) as Record<string, string> }; };
   const [form, setForm] = useState(blank);
   const [ver, setVer] = useState(0);
-  useEffect(() => { setForm(blank()); }, [editing, ver]);
+  const [iconsOpen, setIconsOpen] = useState(false);
+  useEffect(() => { setForm(blank()); setIconsOpen(false); }, [editing, ver]);
 
   const save = () => {
     const nm = form.name.trim();
@@ -600,10 +604,10 @@ function Foods({ S, commit, editing, setEditing, delId, setDelId, note, setNote,
     if (!(base > 0)) { setNote('Enter how much the values are for, like 100 or 1.'); return; }
     const unit = base + ' ' + form.u;
     if (e) {
-      const f = { ...e, name: nm, unit, n };
+      const f = { ...e, name: nm, unit, icon: form.icon, n };
       commit({ ...S, foods: S.foods.map((x) => (x.id === e.id ? f : x)) }, [{ method: 'PUT', path: '/api/foods/' + e.id, body: f }]);
     } else {
-      const f = { id: uid(), name: nm, unit, n };
+      const f = { id: uid(), name: nm, unit, icon: form.icon, n };
       commit({ ...S, foods: [...S.foods, f] }, [{ method: 'POST', path: '/api/foods', body: f }]);
     }
     setEditing(null); setVer((v) => v + 1); setNote('Food saved.');
@@ -624,6 +628,29 @@ function Foods({ S, commit, editing, setEditing, delId, setDelId, note, setNote,
           <View>
             <T style={s.label}>Name</T>
             <TextInput style={s.input} value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} placeholder="e.g. Egg and paratha" placeholderTextColor={C.muted} accessibilityLabel="Name" />
+          </View>
+          <View>
+            <T style={s.label}>Icon</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <FoodBadge icon={form.icon} size={44} />
+              <Btn sm kind="sec" label={iconsOpen ? 'Hide icons' : form.icon ? 'Change icon' : 'Choose an icon'} onPress={() => setIconsOpen(!iconsOpen)} />
+              {!!form.icon && <Btn sm kind="sec" label="Remove" onPress={() => setForm({ ...form, icon: '' })} />}
+            </View>
+            {iconsOpen && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                {FOOD_ICONS.map(([k, label, Cmp]) => {
+                  const on = form.icon === k;
+                  return (
+                    <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}
+                      onPress={() => { setForm({ ...form, icon: k }); setIconsOpen(false); }}
+                      style={{ width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
+                        backgroundColor: on ? C.accent : C.inset }}>
+                      <Cmp size={24} color={on ? C.accentInk : C.ink} strokeWidth={1.75} absoluteStrokeWidth />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
           </View>
           <View>
             <T style={s.label}>Measured in</T>
@@ -669,7 +696,8 @@ function Foods({ S, commit, editing, setEditing, delId, setDelId, note, setNote,
         <T w={700} style={s.h2}>My foods ({S.foods.length})</T>
         {!S.foods.length && <T muted style={{ paddingVertical: 10, fontSize: 16 }}>Your list is empty. Add the foods you eat often, then pick them each day.</T>}
         {S.foods.map((f) => (
-          <View key={f.id} style={[s.line, s.row, { paddingVertical: 8 }]}>
+          <View key={f.id} style={[s.line, s.row, { paddingVertical: 8, gap: 10 }]}>
+            <FoodBadge icon={f.icon} size={38} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <T w={600}>{f.name} <T muted>({perText(f)})</T></T>
               <T muted>{S.show.map((k) => { const x = nut(k); return x[1] + ' ' + (f.n[k] || 0) + ' ' + x[2]; }).join(' · ')}</T>
