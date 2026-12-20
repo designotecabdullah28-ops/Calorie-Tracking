@@ -270,7 +270,7 @@ function App() {
           const es = list.filter((e) => e.meal === m), mt = totals(S, es);
           return (
             <Card key={m}>
-              <View style={s.row}>
+              <View style={[s.row, { paddingBottom: es.length ? 12 : 0 }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   {React.createElement(MEAL_ICONS[m], { size: 20, color: C.accent })}
                   <T w={700} style={s.h2}>{m}</T>
@@ -280,12 +280,12 @@ function App() {
               {es.map((e) => {
                 const f = S.foods.find((x) => x.id === e.foodId);
                 if (!f) return (
-                  <View key={e.id} style={[s.line, { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }]}>
+                  <View key={e.id} style={[s.line, { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 }]}>
                     <T muted style={{ flex: 1 }}>Deleted food</T>
                   </View>
                 );
                 return (
-                  <View key={e.id} style={[s.line, { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }]}>
+                  <View key={e.id} style={[s.line, { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }]}>
                     <FoodBadge icon={f.icon} size={34} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <T w={600}>{f.name}</T>
@@ -295,7 +295,7 @@ function App() {
                   </View>
                 );
               })}
-              <Btn sm kind="sec" label="+ Add food" style={{ marginTop: 8 }} onPress={() => { setSel({}); setPicker(m); }} />
+              <Btn sm kind="sec" label="+ Add food" style={{ marginTop: es.length ? 6 : 12 }} onPress={() => { setSel({}); setPicker(m); }} />
             </Card>
           );
         })}
