@@ -7,6 +7,7 @@ import {
   Apple, ChartColumn, Circle, CircleCheck, ChevronLeft, ChevronRight, Egg, Menu, Sandwich, Settings, Soup, Sun, Utensils, X,
 } from 'lucide-react-native';
 import { C } from './ui';
+import * as D from './desi-icons';
 
 // Simple outline icons (Lucide), thin stroke to match the app's light look
 type P = { size?: number; color?: string };
@@ -34,16 +35,28 @@ export const MEAL_ICONS: Record<string, (p: P) => React.ReactElement> = {
 
 // Icons you can give a food (Foods > New food). Keys are what gets saved.
 export const FOOD_ICONS: [string, string, React.ComponentType<any>][] = [
-  ['egg', 'Egg', Egg], ['egg-fried', 'Fried egg', EggFried], ['chicken', 'Chicken', Drumstick], ['beef', 'Beef / steak', Beef],
-  ['ham', 'Ham', Ham], ['fish', 'Fish', Fish], ['shrimp', 'Shrimp', Shrimp], ['bread', 'Bread / sandwich', Sandwich],
-  ['croissant', 'Bakery', Croissant], ['grain', 'Rice / roti / grains', Wheat], ['pizza', 'Pizza', Pizza], ['burger', 'Burger', Hamburger],
-  ['curry', 'Curry / cooked dish', CookingPot], ['soup', 'Soup / daal', Soup], ['salad', 'Salad', Salad], ['greens', 'Greens', LeafyGreen],
-  ['carrot', 'Vegetables', Carrot], ['beans', 'Beans / lentils', Bean], ['avocado', 'Avocado', Avocado], ['apple', 'Apple', Apple],
-  ['banana', 'Banana', Banana], ['orange', 'Orange / citrus', Citrus], ['grapes', 'Grapes', Grape], ['cherry', 'Berries / cherries', Cherry],
-  ['nuts', 'Nuts', Nut], ['milk', 'Milk', Milk], ['cheese', 'Cheese', Cheese], ['icecream', 'Ice cream', IceCreamCone],
-  ['popsicle', 'Ice lolly', Popsicle], ['cake', 'Cake', Cake], ['cupcake', 'Cupcake', Cupcake], ['cookie', 'Biscuit / cookie', Cookie],
-  ['donut', 'Donut', Donut], ['sweets', 'Sweets', Candy], ['popcorn', 'Snacks', Popcorn], ['coffee', 'Tea / coffee', Coffee],
-  ['soda', 'Soft drink', CupSoda], ['water', 'Water / juice', GlassWater], ['wine', 'Wine', Wine], ['meal', 'Meal', Utensils],
+  // Pakistani / desi
+  ['roti', 'Roti / chapati', D.Roti], ['paratha', 'Paratha', D.Paratha], ['naan', 'Naan', D.Naan], ['puri', 'Puri', D.Puri],
+  ['chawal', 'Chawal (rice)', D.Chawal], ['biryani', 'Biryani / pulao', D.Biryani], ['salan', 'Salan / curry / nihari', D.Salan],
+  ['soup', 'Daal / soup / haleem', Soup], ['chana', 'Chana / lobia', D.Chana], ['oats', 'Oats / daliya', D.Oats],
+  ['dahi', 'Dahi / raita', D.Dahi], ['kebab', 'Seekh kebab', D.SeekhKebab], ['tikka', 'Tikka / boti', D.Tikka],
+  ['samosa', 'Samosa', D.Samosa], ['pakora', 'Pakora', D.Pakora], ['chai', 'Chai', D.Chai], ['lassi', 'Lassi', D.Lassi],
+  ['jalebi', 'Jalebi', D.Jalebi], ['gulabjamun', 'Gulab jamun / mithai', D.GulabJamun], ['halwa', 'Halwa / kheer', D.Halwa],
+  // protein
+  ['egg', 'Egg', Egg], ['egg-fried', 'Fried egg / omelette', EggFried], ['chicken', 'Chicken', Drumstick], ['beef', 'Beef / mutton', Beef],
+  ['ham', 'Meat', Ham], ['fish', 'Fish', Fish], ['shrimp', 'Prawns', Shrimp],
+  // bakery and fast food
+  ['bread', 'Bread / sandwich', Sandwich], ['croissant', 'Bakery', Croissant], ['grain', 'Atta / grains', Wheat],
+  ['pizza', 'Pizza', Pizza], ['burger', 'Burger', Hamburger], ['curry', 'Handi / cooked dish', CookingPot],
+  // fruit and veg
+  ['salad', 'Salad', Salad], ['greens', 'Saag / greens', LeafyGreen], ['carrot', 'Vegetables', Carrot], ['beans', 'Beans / lentils', Bean],
+  ['avocado', 'Avocado', Avocado], ['apple', 'Apple', Apple], ['banana', 'Banana', Banana], ['orange', 'Orange / kinnow', Citrus],
+  ['grapes', 'Grapes', Grape], ['cherry', 'Berries / cherries', Cherry], ['nuts', 'Nuts / dry fruit', Nut],
+  // dairy, sweets, drinks
+  ['milk', 'Milk', Milk], ['cheese', 'Cheese', Cheese], ['icecream', 'Ice cream / kulfi', IceCreamCone], ['popsicle', 'Ice lolly', Popsicle],
+  ['cake', 'Cake', Cake], ['cupcake', 'Cupcake', Cupcake], ['cookie', 'Biscuit / cookie', Cookie], ['donut', 'Donut', Donut],
+  ['sweets', 'Sweets', Candy], ['popcorn', 'Snacks', Popcorn], ['coffee', 'Coffee', Coffee], ['soda', 'Soft drink', CupSoda],
+  ['water', 'Water / juice', GlassWater], ['wine', 'Wine', Wine], ['meal', 'Meal', Utensils],
 ];
 const FOOD_ICON = Object.fromEntries(FOOD_ICONS.map(([k, , Cmp]) => [k, Cmp]));
 
