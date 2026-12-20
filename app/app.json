@@ -30,7 +30,8 @@
             "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "./plugins/withAppIcons"
     ],
     "splash": {
       "image": "./assets/adaptive-icon.png",

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, View, KeyboardAvoidingView, Platform } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { Newsreader_500Medium } from '@expo-google-fonts/newsreader';
 import {
   Entry, MEALS, NUT, Ring, State, View as CalView, dt, fmt, normalize, num, nut, r1, totals, uid, useStore,
 } from './src/data';
+import { canChangeIcon, chooseIcon, getIcon, type AppIconName } from './modules/app-icon';
 import { IconChecked, IconClose, IconFoods, IconUnchecked, IconMenu, IconNext, IconPrev, IconProgress, IconSettings, IconToday, MEAL_ICONS } from './src/icons';
 import { CalorieRing } from './src/ring';
 import { UNITS, amountOf, parseUnit, perText, unitOf, unitText } from './src/data';
@@ -281,7 +282,6 @@ function App() {
                 if (!f) return (
                   <View key={e.id} style={[s.line, { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }]}>
                     <T muted style={{ flex: 1 }}>Deleted food</T>
-                    <Pressable onPress={() => act.rm(e.id)} accessibilityLabel="Remove" style={{ paddingVertical: 4, paddingHorizontal: 6 }}><IconClose size={18} color={C.muted} /></Pressable>
                   </View>
                 );
                 return (
@@ -291,11 +291,10 @@ function App() {
                       <T muted>{Math.round((f.n.cal || 0) * e.qty)} kcal · {r1((f.n.p || 0) * e.qty)} g protein</T>
                     </View>
                     <T w={600}>{(() => { const a = amountOf(f, e.qty); return unitText(a.amount, a.u); })()}</T>
-                    <Pressable onPress={() => act.rm(e.id)} accessibilityLabel="Remove" style={{ paddingVertical: 4, paddingHorizontal: 6 }}><IconClose size={18} color={C.muted} /></Pressable>
                   </View>
                 );
               })}
-              <Btn sm kind="sec" label="+ Add food" style={{ marginTop: 8 }} onPress={() => { setSel({}); setPicker(m); }} />
+              <Btn sm kind="sec" label={es.length ? 'Add or remove food' : '+ Add food'} style={{ marginTop: 8 }} onPress={() => { setSel({}); setPicker(m); }} />
             </Card>
           );
         })}
@@ -475,12 +474,37 @@ function App() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flexShrink: 1 }}>
           <View style={s.hd}>
             <View style={{ flex: 1 }}>
-              <T serif style={{ fontSize: 20.8, lineHeight: 26 }}>Add to {picker}</T>
-              <T muted>Tick what you ate and set how much.</T>
+              <T serif style={{ fontSize: 20.8, lineHeight: 26 }}>{picker}</T>
+              <T muted>Remove what you didn't eat, or tick foods to add.</T>
             </View>
             <Pressable style={s.ib} onPress={() => { setSel({}); setPicker(null); }} accessibilityLabel="Close"><IconClose /></Pressable>
           </View>
           <ScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled">
+            {(() => {
+              const inMeal = (S.log[date] || []).filter((e) => e.meal === picker);
+              if (!inMeal.length) return null;
+              return (
+                <View style={{ marginBottom: 6 }}>
+                  <T w={700} style={{ marginBottom: 6 }}>In this meal</T>
+                  {inMeal.map((e) => {
+                    const f = S.foods.find((x) => x.id === e.foodId);
+                    const a = f ? amountOf(f, e.qty) : null;
+                    return (
+                      <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, paddingLeft: 12, paddingRight: 6, marginBottom: 8 }}>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <T w={600} muted={!f}>{f ? f.name : 'Deleted food'}</T>
+                          {f && <T muted>{Math.round((f.n.cal || 0) * e.qty)} kcal · {r1((f.n.p || 0) * e.qty)} g protein</T>}
+                        </View>
+                        {a && <T w={600}>{unitText(a.amount, a.u)}</T>}
+                        <Pressable onPress={() => act.rm(e.id)} accessibilityLabel={'Remove ' + (f ? f.name : 'deleted food')} hitSlop={6}
+                          style={{ paddingVertical: 6, paddingHorizontal: 8 }}><IconClose size={20} color={C.muted} /></Pressable>
+                      </View>
+                    );
+                  })}
+                  <T w={700} style={{ marginTop: 8, marginBottom: 6 }}>Add foods</T>
+                </View>
+              );
+            })()}
             {!S.foods.length && <T muted style={{ paddingVertical: 10, fontSize: 16 }}>No foods yet. Create your first one in Foods (menu).</T>}
             {S.foods.map((f) => {
               const p = parseUnit(f.unit), u = unitOf(p.u), on = f.id in sel, amt = parseFloat(sel[f.id] ?? '') || 0;
@@ -522,7 +546,7 @@ function App() {
                 <Btn label={'Add ' + n + (n === 1 ? ' food' : ' foods') + ' · ' + Math.round(kcal) + ' kcal'} style={{ alignSelf: 'stretch' }}
                   onPress={() => picker && act.addPicked(picker)} />
               ) : (
-                <T muted style={{ textAlign: 'center', paddingVertical: 10 }}>Tick a food to add it.</T>
+                <Btn kind="sec" label="Done" style={{ alignSelf: 'stretch' }} onPress={() => { setSel({}); setPicker(null); }} />
               );
             })()}
           </View>
@@ -662,6 +686,35 @@ function Foods({ S, commit, editing, setEditing, delId, setDelId, note, setNote,
 }
 
 // ---------- Settings (from the menu) ----------
+const ICONS: [AppIconName, string, number][] = [
+  ['default', 'New', require('./assets/icon.png')],
+  ['classic', 'Classic', require('./assets/icon-classic.png')],
+];
+function AppIconCard() {
+  const [icon, setIconState] = useState<AppIconName>(() => getIcon());
+  return (
+    <Card>
+      <T w={700} style={s.h2}>App icon</T>
+      <T muted style={{ marginTop: 4 }}>
+        {canChangeIcon ? 'Your home screen icon changes when you leave the app.' : 'You can change the icon in the installed app.'}
+      </T>
+      <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
+        {ICONS.map(([k, label, img]) => {
+          const on = icon === k;
+          return (
+            <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: !canChangeIcon }} accessibilityLabel={label + ' icon'}
+              disabled={!canChangeIcon} onPress={() => { setIconState(k); chooseIcon(k); }}
+              style={{ alignItems: 'center', gap: 6, padding: 8, borderRadius: 16, borderWidth: 2, borderColor: on ? C.accent : 'transparent', opacity: canChangeIcon || on ? 1 : 0.6 }}>
+              <Image source={img} style={{ width: 64, height: 64, borderRadius: 16 }} />
+              <T w={on ? 700 : 400} muted={!on}>{label}</T>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
 function Settings({ S, commit, note, setNote, settingsOp, onImported, setView }: {
   S: State; commit: ReturnType<typeof useStore>['commit']; note: string; setNote: (v: string) => void;
   settingsOp: (n: State) => { method: string; path: string; body: unknown }; onImported: () => void; setView: (v: CalView) => void;
@@ -727,6 +780,7 @@ function Settings({ S, commit, note, setNote, settingsOp, onImported, setView }:
           ))}
         </View>
       </Card>
+      <AppIconCard />
       <Card>
         <T w={700} style={s.h2}>Nutrients to track</T>
         <T muted style={{ marginTop: 4 }}>Selected nutrients appear when you create foods and on the Today screen. Calories always stay on.</T>
